@@ -1,0 +1,30 @@
+:root{color-scheme:light;--ink:#14181f;--soft:#5b6270;--line:#dcdfe6;--navy:#1f2a44;--gold:#b58e43;--goldt:#80611f;--sea:#2f7b93;--band:#f6f7fa;--head:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 Arial,Helvetica,sans-serif}
+#root{display:flow-root}
+h2,h3,p,dl,dd{margin:0}
+h2{font:400 clamp(26px,3.2vw,36px)/1.25 var(--head);color:var(--navy)}
+h2::after{content:"";display:block;width:56px;height:3px;background:var(--gold);margin:12px 0 16px}
+h3{font:400 21px/1.35 var(--head);color:var(--navy)}
+a{color:var(--goldt);font-weight:700}
+[data-part]{display:none}[data-part].on{display:block}
+[data-part].on~[data-part].on{margin-top:52px}
+.soft{color:var(--soft);font-size:15px}
+.warn{padding:10px 14px;margin-bottom:24px;background:#7a2a1c;border-radius:3px;color:#fff}
+.cards,.ports{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:24px;margin:18px 0 12px}
+.cards:empty{display:none}
+.cards article,.ports article{background:var(--band);border-top:3px solid var(--gold);border-radius:0 0 6px 6px;padding:20px 22px}
+.cards article{max-width:560px;font-size:15px}
+.ports article{border-top-color:var(--sea)}
+.st{display:block;color:var(--goldt);font-weight:700;margin:4px 0}.st.od{color:#a23a1f}
+.small{font-size:14px;color:var(--soft)}
+.bar{height:8px;border-radius:4px;background:var(--line);margin:10px 0 6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
+#q{display:block;width:100%;max-width:560px;height:54px;margin:14px 0 8px;padding:0 14px;font:17px Arial,sans-serif;border:1px solid #8b93a3;border-radius:3px;background:#fff;color:var(--ink)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:-1px}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin-top:10px}.facts dt{color:var(--soft)}
+.fig{margin-top:12px}.fig div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line)}
+.fig dd{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+@media(min-width:640px){.ports{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#nw{margin-top:14px;font-size:17px}
+.strip.on{display:flex;flex-wrap:wrap;gap:6px 32px;align-items:baseline;background:var(--navy);color:#dfe5ef;padding:16px 22px;border-top:3px solid var(--gold)}
+.strip b{color:#fff}.strip .t{font:400 20px/1.35 var(--head);color:#fff}.strip .small{color:#b9c3d6}

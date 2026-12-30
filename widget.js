@@ -1,0 +1,102 @@
+(() => {
+const $ = i => document.getElementById(i), DAY = 864e5;
+const E = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
+
+// Which parts to show: ?show=ships,search,ports (the default) or ?show=strip
+const PARTS = ['ships', 'search', 'ports', 'strip'];
+const asked = (new URLSearchParams(location.search).get('show') || '').split(',').filter(p => PARTS.includes(p));
+const show = asked.length ? asked : ['ships', 'search', 'ports'];
+document.querySelectorAll('[data-part]').forEach(e => e.classList.toggle('on', show.includes(e.dataset.part)));
+
+// Tell the page that holds the widget how tall it is, so that it never needs its own scroll bar.
+if (parent !== window) {
+  const send = () => parent.postMessage({ asclWidget: 'height', height: Math.ceil($('root').getBoundingClientRect().height) }, '*');
+  new ResizeObserver(send).observe($('root'));
+  addEventListener('load', send);
+}
+
+const D = s => Date.parse(s + 'T00:00Z');
+const f = (s, y) => s ? new Date(D(s)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC', ...(y ? { year: 'numeric' } : {}) }) : '';
+const num = n => n.toLocaleString('en-GB'), days = n => n + (n == 1 ? ' day' : ' days');
+// Today in Bangladesh (UTC+6)
+const NOW = Math.floor((Date.now() + 6 * 36e5) / DAY) * DAY;
+const MAIL = '<a href="mailto:info@asclbd.com">info@asclbd.com</a>';
+const cargo = s => { const q = s.qty == null ? '' : num(s.qty) + (s.unit == 't' ? ' t' : ' ' + s.unit); return s.unit == 'vehicles' ? q || s.cargo : [s.cargo, q].filter(Boolean).join(', '); };
+const berth = s => s.berth == 'Not seen' ? 'Berth not listed' : s.berth;
+const over = s => s.status != 'Left' && !!s.leaves && D(s.leaves) < NOW;
+const state = s => over(s) ? `Was due to sail ${f(s.leaves)}, awaiting confirmation`
+  : s.leaves && D(s.leaves) == NOW ? `Due to sail ${f(s.leaves)}` : s.status == 'Ready to sail' ? 'Listed as ready to sail' : s.status;
+
+let ships = null, listed;
+
+function shipCard(s) {
+  const a = D(s.arrived), z = s.leaves ? D(s.leaves) : 0;
+  const p = z > a && !over(s) ? Math.max(4, Math.min(100, (D(listed(s)) - a) / (z - a) * 100)) : 0;
+  return `<article><h3>${E(s.name)}</h3><span class="st${over(s) ? ' od' : ''}">${E(state(s))}</span><p class="small">As of ${E(s.port)}'s list of ${f(listed(s))}</p>
+<p>${E(s.port)}, ${E(berth(s))}</p><p>${E(cargo(s))}</p>${p ? `<div class="bar"><i style="width:${p}%"></i></div>` : ''}
+<p>Arrived ${f(s.arrived)}${over(s) ? '' : s.leaves ? ', due out ' + f(s.leaves) : s.berthed ? ', no sailing date yet' : ', no berth date yet'}</p>${s.note && !over(s) ? `<p class="small">${E(s.note)}</p>` : ''}</article>`;
+}
+
+function foundCard(s) {
+  const left = s.status == 'Left', w = s.berthed && s.port == 'Chittagong' ? Math.round((D(s.berthed) - D(s.arrived)) / DAY) : null;
+  const rows = [['Earlier name', (s.was || []).join(', ')], ['Port', s.port],
+    [s.berth == 'Anchorage' ? 'Worked at' : 'Berth', s.berth == 'Not seen' ? 'Not listed' : s.berth],
+    ['Cargo', cargo(s)], ['Arrived', f(s.arrived, 1)], ['Berthed', f(s.berthed, 1)],
+    ['Wait for berth', w == null ? '' : w == 0 ? 'Same day' : days(w)],
+    [left && (s.berth == 'Anchorage' || s.berth == 'Not seen') ? 'Last listed' : 'Planned sailing', f(s.leaves, 1) || (left ? 'Not listed' : 'Not yet set')]].filter(r => r[1]);
+  const st = left ? 'Last call with us: ' + new Date(D(s.arrived)).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : state(s);
+  return `<article><h3>${E(s.name)}</h3><span class="st${over(s) ? ' od' : ''}">${E(st)}</span>${left ? '' : `<p class="small">As of ${E(s.port)}'s list of ${f(listed(s))}</p>`}<dl class="facts">${rows.map(r => `<dt>${r[0]}</dt><dd>${E(r[1])}</dd>`).join('')}</dl></article>`;
+}
+
+const norm = s => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+function search() {
+  const q = norm($('q').value).replace(/^(imo|m ?v|m ?t) (?=.)/, ''), flat = q.replace(/ /g, ''), digits = /^[\d ]+$/.test(q);
+  const say = (m, r = []) => { $('tn').innerHTML = m; $('rs').innerHTML = r.map(foundCard).join(''); };
+  if (!q) return say("Type at least three letters of the ship's name, or its full IMO number.");
+  if (digits ? flat.length < 7 : flat.length < 3) return say(digits ? 'Type all seven digits of the IMO number.' : "Type at least three letters of the ship's name.");
+  if (!ships) return say('Loading the latest port lists…');
+  const hit = x => { const n = norm(x); return (' ' + n).includes(' ' + q) || n.replace(/ /g, '').startsWith(flat); };
+  const m = ships.filter(s => digits ? s.imo == flat : [s.name, ...(s.was || [])].some(hit));
+  if (!m.length) return say(`Not in our online records, which have some gaps. Please ask us at ${MAIL}.`);
+  say((m.length > 3 ? 'Several ships match. Type more of the name to find yours. ' : '') + "Sailing dates are the port's plan, not confirmed sailings.", m.slice(0, 3));
+}
+$('q').addEventListener('input', search);
+
+const how = (v, a) => v > a * 1.25 ? 'busier than usual' : v < a * .75 ? 'quieter than usual' : 'about normal';
+const figs = a => `<dl class="fig">${a.map(x => `<div><dt>${E(x[0])}</dt><dd>${E(x[1])}</dd></div>`).join('')}</dl>`;
+
+function draw(d) {
+  ships = d.ships; listed = s => d.files[s.port == 'Mongla' ? 'mongla' : 'chittagong'];
+  $('as').innerHTML = `Not live. Latest lists: Chittagong ${f(d.files.chittagong, 1)}, Mongla ${f(d.files.mongla, 1)}. For the latest on your ship, email ${MAIL}.`;
+  const live = ships.filter(s => s.status != 'Left');
+  $('now').innerHTML = live.map(shipCard).join('') || '<p>None of our ships is in port in the latest lists.</p>';
+  $('exp').textContent = d.expected.length ? 'Expected next: ' + d.expected.map(e => `${e[0]} (${e[1].toLowerCase()}, ${e[2]})`).join('; ') + '.' : '';
+
+  // Lists come out Sunday to Thursday. Warn once two of those days have passed with no list.
+  const missed = x => { let n = 0; for (let t = D(x) + DAY; t < NOW; t += DAY) { const w = new Date(t).getUTCDay(); if (w != 5 && w != 6) n++; } return n; };
+  const old = [['Chittagong', d.files.chittagong], ['Mongla', d.files.mongla]].filter(x => missed(x[1]) >= 2);
+  if (old.length && !show.includes('strip')) {
+    $('old').hidden = false;
+    $('old').textContent = old.map(x => `The latest ${x[0]} list here is from ${f(x[1])}, ${Math.round((NOW - D(x[1])) / DAY)} days ago.`).join(' ') + ' Ships may have moved since. Please check with us before relying on these details.';
+  }
+
+  const c = d.chittagong, m = d.mongla, t = d.tides;
+  $('nw').innerHTML = `Chittagong's berth queue is <b>${how(c.queue, c.queue_avg)}</b>: ${c.queue} ships, against an average of ${c.queue_avg} over the past 12 months. The anchorages are <b>${how(c.anchorages, c.anchorages_avg)}</b>: ${c.anchorages} ships, against ${c.anchorages_avg}.`;
+  const jetty = d.matarbari.at_jetty.map(x => `${x.name}, ${x.cargo.toLowerCase()}, berthed ${f(x.berthed)}${x.leaves ? ', due out ' + f(x.leaves) : ''}`).join('; ');
+  const tile = (h, date, rows, more = '') => `<article><h3>${h}</h3><p class="small">Port list of ${f(date, 1)}</p>${figs(rows)}${more}</article>`;
+  $('pt').innerHTML = tile('Chittagong', c.date, [['Ships in the queue for a berth', c.queue], ['Ships at berth', c.berths], ['Ships at the anchorages', c.anchorages], ['Ships due in the coming weeks', c.due]])
+    + tile('Matarbari', c.date, [['Ships at Kutubdia and Matarbari anchorage', c.kutubdia]], `<p class="small">${jetty ? 'At the jetties: ' + E(jetty) + '.' : 'No ship was at the jetties in the latest list.'}</p>`)
+    + tile('Mongla', m.date, [['Ships inside the port limits', m.port_limit], ['Arrivals this month', m.month]])
+    + `<article><h3>Chittagong tides</h3><p class="small">For ${f(t.date, 1)}, Bangladesh time</p>${figs(t.rows.map(r => [`${r[0]} ${r[1].toLowerCase()}`, r[2].toFixed(2) + ' m']))}<p class="small">Ships may enter at up to ${d.draught.inward.toFixed(1)} m draught in fresh water, and leave at up to ${d.draught.outward.toFixed(1)} m.</p></article>`;
+
+  const next = t.rows.find(r => r[1] == 'High' && Date.parse(`${t.date}T${r[0]}:00+06:00`) > Date.now());
+  $('strip').innerHTML = `<span class="t">Chittagong port</span><span>Ships in the queue for a berth: <b>${c.queue}</b></span><span>Ships at berth: <b>${c.berths}</b></span>${next ? `<span>Next high tide: <b>${next[0]}</b> on ${f(t.date)}, ${next[2].toFixed(2)} m</span>` : ''}<span class="small">Port list of ${f(c.date)}${next ? '. Tide in Bangladesh time' : ''}</span>`;
+  search();
+}
+
+fetch('widget.json').then(r => { if (!r.ok) throw r.status; return r.json(); }).then(draw).catch(e => {
+  $('as').innerHTML = $('tn').innerHTML = $('nw').innerHTML = `The port lists could not be loaded. Please refresh the page, or ask us at ${MAIL}.`;
+  document.querySelector('.strip').classList.remove('on');
+  console.error(e);
+});
+})();
