@@ -1,0 +1,133 @@
+<!-- wp:paragraph {"className":"lead"} -->
+<p class="lead">Find your ship in the latest port lists, and see what to expect when you call at Chittagong, Matarbari or Mongla.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<iframe class="ascl-widget" src="https://ancientsteamship.github.io/port-tracker/?show=ships,search,ports" title="Port and vessel tracker" style="display:block;width:100%;height:1500px;border:0"></iframe>
+<script>
+addEventListener('message', function (e) {
+  if (e.origin !== 'https://ancientsteamship.github.io' || !e.data || e.data.asclWidget !== 'height') return;
+  document.querySelectorAll('iframe.ascl-widget').forEach(function (f) {
+    if (f.contentWindow === e.source) f.style.height = Math.min(6000, Math.max(40, Number(e.data.height) || 0)) + 'px';
+  });
+});
+</script>
+<!-- /wp:html -->
+
+<!-- wp:heading -->
+<h2>What to expect at each port</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A guide for planning a call. These figures cover every ship at each port, whoever the agent is. Choose a name on the map to go to its section.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<style>
+.pvt{font:16px/1.6 Arial,Helvetica,sans-serif;color:#14181f;margin:0 0 28px}.pvt *{box-sizing:border-box}
+.pvt table{width:100%;border-collapse:collapse;font-size:15px;background:none}.pvt th{text-align:left;color:#5b6270;font-weight:700;padding:8px 16px 8px 0;border:0;border-bottom:2px solid #1f2a44;vertical-align:bottom}.pvt td{padding:10px 16px 10px 0;border:0;border-bottom:1px solid #dcdfe6;vertical-align:top;font-variant-numeric:tabular-nums}.pvt td small{display:block;color:#5b6270;font-size:13px;font-weight:400}
+@media(min-width:701px){.pvt table{table-layout:fixed}.pvt td:not(:first-child){font-size:18px;font-weight:700}}
+@media(max-width:700px){.pvt thead{display:none}.pvt tr{display:block;padding:12px 0;border-bottom:1px solid #dcdfe6}.pvt td{display:grid;grid-template-columns:7.5em minmax(0,1fr);border:0;padding:3px 0}.pvt td::before{content:attr(data-l);color:#5b6270;grid-row:1/span 2}.pvt td>*{grid-column:2}}
+.content-text p.pvt-note{font-size:15px;color:#5b6270}
+.pvt .map{position:relative;max-width:820px;background:#1f2a44;border-radius:6px;overflow:hidden;font-size:16px;line-height:20px}.pvt .map svg{display:block;width:100%;height:auto}.pvt .land{fill:#dde1e9}.pvt .riv{fill:none;stroke:#1f2a44;stroke-width:3.5;stroke-linejoin:round}.pvt .km{fill:none;stroke:#b9c3d6;stroke-width:2}.pvt .map a,.pvt .map span{position:absolute;white-space:nowrap}.pvt .map a{color:#fff;font-weight:700;text-decoration:none;padding:0 18px;transform:translateY(-50%)}.pvt .map a:hover{text-decoration:underline}.pvt .map a.l{transform:translate(-100%,-50%);margin-left:7px;text-shadow:0 0 3px #1f2a44,0 0 4px #1f2a44,0 0 6px #1f2a44}.pvt .map a.r{color:#1f2a44;margin-left:-7px}.pvt .map a::before{content:"";position:absolute;top:50%;width:10px;height:10px;margin-top:-5px;border:2px solid #1f2a44;border-radius:50%;background:#e0ae4e}.pvt .map a.l::before{right:0}.pvt .map a.r::before{left:0}.pvt .map a.o::before{background:#1f2a44;border-color:#e0ae4e}.pvt .map .sea{left:33%;top:80%;color:#b9c3d6;font:italic 18px Georgia,serif}.pvt .map .kml{bottom:14px;font-size:13px;color:#b9c3d6}@media(max-width:600px){.pvt .map{font-size:14px;line-height:18px}.pvt .map .sea{font-size:15px}.pvt .map .kml{bottom:3px}}
+.pvt .pick{display:flex;align-items:center;gap:12px;margin:0 0 16px;font-weight:700}.pvt select{flex:0 1 300px;font:16px Arial,sans-serif;height:46px;padding:0 10px;border:1px solid #8b93a3;border-radius:3px;background:#fff;color:#14181f}
+.pvt .bars{max-width:820px}.pvt .hb{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:10px;align-items:center;margin-top:8px;font-size:15px}.pvt .hb i{display:block;height:20px;border-radius:2px;background:#2f7b93}
+</style>
+<div class="pvt"><div class="map"><svg viewBox="0 0 1000 594" role="img" aria-label="Map of the Bangladesh coast. Mongla is on a river in the south-west. Chittagong is on the south-east coast. Kutubdia anchorage and Matarbari are on the coast south of Chittagong."><path class="land" d="M1 464 7 451 9 450 15 454 21 452 31 453 33 458 31 462 27 464 20 462 22 465 16 469 2 468ZM43 451 46 443 51 450 48 452 44 453ZM6 437 10 431 21 429 28 431 30 433 31 441 28 449 24 450 21 448 22 450 17 453 13 452 11 448 8 449 9 445ZM109 407 113 396 116 397 119 401 118 403 122 403 134 414 135 422 128 429 131 437 136 443 135 445 124 447 118 443 114 438 113 432 116 430 118 433 119 430 115 416 116 415 113 414ZM41 394 57 385 53 395 53 402 46 411 47 421 44 417 39 405 38 398ZM118 396 119 381 126 365 130 363 140 362 149 375 143 384 142 393 158 413 166 418 168 422 167 428 155 433 149 431 151 428 154 430 151 427 147 429 146 432 137 428 138 419 137 415ZM410 394 417 391 415 394 417 393 419 397 413 402 408 403 406 399ZM151 385 154 389 153 393 148 390 147 386 148 384ZM409 378 415 376 411 383 404 387 404 383ZM112 389 114 373 113 357 120 365 121 369ZM391 342 399 343 399 345 388 363 382 378 383 388 381 398 372 398 369 392 369 389 372 390 370 384 372 383 371 381 378 363 384 354 385 347ZM408 338 406 330 407 328 411 327 420 332 426 341 428 357 424 361 424 357 426 353 425 349 421 365 414 373 404 378 399 375 397 365 402 359 407 363 403 357ZM403 342 401 332 404 331 407 338 406 342ZM381 346 388 330 395 322 397 324 396 327ZM221 250 222 256 221 258 218 256 219 250ZM422 405 424 399 429 398 430 404 434 407 424 409ZM437 385 442 385 444 386 435 391 433 388ZM510 372 514 370 519 374 516 380 513 381 508 378ZM477 364 480 359 484 360 485 366 483 371 481 373 477 372ZM437 373 440 362 446 356 454 354 460 347 468 358 464 365 462 361 460 372 457 373 453 362 453 365 455 374 453 377 454 372 451 371 454 374 448 377 451 378 448 382 444 383 437 382ZM489 369 491 362 490 351 501 351 502 353 498 358 497 365ZM545 354 548 354 549 361 547 363 542 358ZM452 339 434 355 433 354 433 349 436 346ZM488 343 489 337 499 335 498 338 490 343ZM597 310 608 324 603 326 605 327 599 332 594 333 591 331 589 324 592 318 595 317 592 317 594 309ZM436 343 434 342 435 337 433 339 432 337 437 327 446 318 441 319 435 329 432 331 433 324 430 327 428 325 431 307 433 304 437 304 435 303 435 301 441 295 442 294 444 298 444 294 449 294 449 295 456 290 460 296 461 300 457 311 455 326 447 339 444 342 443 339 442 343ZM949 593 945 584 945 588 944 587 940 572 917 540 921 531 920 537 923 534 923 539 924 541 924 541 923 538 934 518 936 518 937 522 942 524 940 521 937 521 937 519 946 517 950 515 937 517 935 510 936 505 933 502 932 495 935 488 943 487 937 487 940 483 939 477 940 473 936 474 933 472 935 465 941 463 942 459 939 462 927 464 923 461 925 456 920 458 922 464 926 467 930 475 927 507 924 513 924 516 922 518 925 518 924 520 919 519 917 521 912 521 912 520 914 520 913 518 918 518 913 516 909 518 904 513 901 514 903 512 899 513 898 511 902 507 901 503 903 500 907 499 903 499 900 501 900 505 898 505 899 494 904 493 906 496 907 490 903 487 904 484 902 482 905 482 903 481 899 485 893 485 894 482 897 482 894 479 899 478 895 474 901 472 898 471 897 463 901 465 905 462 903 455 905 452 903 449 905 444 910 441 906 443 906 438 908 439 913 434 917 442 915 430 917 429 922 434 924 433 917 428 917 422 918 419 926 417 919 415 915 420 916 425 914 428 909 425 901 426 897 424 897 422 909 419 897 421 902 412 905 398 909 400 912 405 913 403 911 400 905 396 908 393 906 392 902 374 903 366 902 363 907 363 897 361 896 352 895 356 893 353 893 348 892 344 894 346 895 333 886 312 886 299 883 291 885 289 885 294 888 297 896 295 893 294 887 295 887 289 883 287 881 292 883 301 881 301 876 294 872 281 871 269 872 261 871 259 878 255 880 247 878 244 875 243 874 245 878 247 876 252 867 260 859 252 856 237 856 225 853 217 853 205 849 193 842 180 837 167 824 146 807 125 779 100 774 88 767 81 768 80 765 79 752 69 745 66 736 65 728 66 725 69 724 77 717 75 703 74 703 72 702 70 692 69 690 71 694 79 687 85 663 83 653 71 647 68 641 68 634 70 618 84 613 91 610 99 607 96 602 95 604 97 602 100 608 101 618 126 592 137 582 132 562 115 556 103 557 97 552 90 556 98 555 101 540 95 537 84 532 81 526 68 508 66 500 66 496 67 493 73 499 82 498 96 502 114 508 117 524 121 528 141 532 150 538 155 554 164 556 176 554 200 548 216 550 251 545 273 541 267 543 273 544 286 534 299 532 297 532 300 528 303 530 306 521 318 517 316 520 311 520 309 518 313 508 322 504 319 503 316 502 319 505 323 504 329 502 327 500 332 497 335 488 337 486 334 486 325 484 333 487 339 484 343 475 342 473 339 480 329 483 317 481 319 478 329 472 335 467 329 466 322 473 302 480 293 475 298 473 297 472 290 474 284 474 273 492 244 493 208 489 188 490 169 487 164 486 156 479 146 478 141 476 142 474 141 471 129 471 140 464 137 456 125 454 126 450 123 446 123 441 128 441 134 446 140 453 142 460 153 462 187 470 201 471 211 471 226 469 235 463 246 453 257 449 270 443 275 434 281 430 272 432 288 414 313 409 312 409 304 408 310 403 311 397 308 395 301 396 297 402 290 402 280 411 276 410 271 408 270 406 275 399 279 399 288 396 291 393 290 392 291 394 292 392 300 393 310 379 322 370 346 369 347 367 344 365 344 368 350 367 361 359 382 358 391 357 391 356 382 355 386 345 391 349 391 355 388 354 395 346 399 353 398 351 400 340 404 341 406 331 413 323 414 306 409 297 402 295 398 297 391 301 390 303 394 308 393 303 393 301 387 306 377 310 378 307 376 306 370 314 368 316 364 313 359 315 353 311 358 314 366 304 367 301 378 299 378 297 375 298 371 297 371 296 375 298 378 303 379 293 390 286 394 275 388 273 380 276 376 276 359 286 355 292 349 292 338 300 322 309 315 321 299 331 302 337 300 338 297 331 297 325 295 317 296 313 305 297 317 292 324 289 330 286 348 282 345 274 346 266 339 262 332 263 328 264 326 275 323 278 318 277 300 278 293 291 284 296 284 292 282 289 277 279 274 275 271 273 274 276 278 288 282 274 291 272 296 274 313 271 317 259 324 258 336 262 345 255 353 254 368 251 370 245 366 245 364 248 359 248 350 245 341 239 334 239 327 235 322 234 315 237 302 237 290 229 266 226 261 224 254 226 252 224 249 227 230 234 221 237 211 236 204 233 201 231 213 221 226 213 247 213 260 226 275 228 295 227 302 218 315 215 318 213 316 211 319 206 319 214 323 218 329 225 373 225 379 219 387 214 385 216 380 209 376 215 381 212 385 214 394 208 398 197 400 193 405 188 403 193 393 191 397 184 397 181 390 181 397 183 400 182 403 173 404 165 400 156 398 155 387 152 384 159 378 163 367 160 367 159 371 156 376 151 376 143 363 147 357 142 361 136 360 130 361 128 359 129 361 126 364 124 363 116 349 123 329 126 319 126 314 123 314 120 317 116 326 115 338 110 346 103 337 112 319 111 313 107 311 105 313 107 317 106 322 100 332 94 329 92 325 90 326 91 332 103 359 103 366 101 368 104 369 102 375 99 377 97 375 93 374 85 376 85 374 88 369 88 366 86 363 80 361 75 354 80 348 80 345 76 348 74 352 74 355 78 361 87 367 83 372 83 376 86 379 92 378 87 384 84 396 75 397 85 399 89 414 92 416 86 428 83 428 82 432 76 437 76 439 72 443 69 444 60 442 53 434 60 430 61 428 62 425 60 429 54 431 52 418 54 414 51 416 49 412 55 404 55 397 62 382 60 370 61 369 55 361 50 363 54 372 55 380 45 385 38 392 35 409 33 408 28 402 23 405 30 420 30 431 21 428 6 433 0 423 0 0 985 0 986 6 993 14 994 26 1000 32 1000 78 995 75 995 77 997 82 1000 86 1000 96 998 96 998 90 993 88 987 74 980 66 980 58 972 50 970 43 964 39 965 32 958 28 957 18 950 10 948 10 947 11 953 20 953 31 958 43 959 52 966 64 962 67 964 71 964 77 967 73 971 73 973 70 975 71 976 73 974 75 980 81 975 87 977 89 978 93 985 93 987 96 986 99 981 96 981 99 986 103 988 109 986 109 986 111 993 117 992 119 987 118 986 121 986 127 993 138 994 146 1000 149 1000 594ZM449 65 441 54 437 53 432 55 430 61 440 90 444 87 450 73ZM463 57 461 55 458 55 457 65 458 70 460 70 463 62ZM479 44 469 49 467 53 468 54 475 54 489 47 489 45 486 43ZM464 282 470 280 467 296 462 300 457 289ZM572 281 577 266 583 264 586 274 585 283 586 288 581 297 577 299 574 298 572 295ZM573 284 573 291 574 294 580 295 584 287 582 265 580 266ZM473 268 475 259 474 258 474 254 480 257 479 261ZM592 247 596 247 598 254 595 270 591 274 587 252ZM580 255 585 246 588 229 587 211 590 209 593 213 596 221 594 227 595 233 590 247 584 254 583 262 579 259ZM467 179 469 177 472 178 475 189 482 198 482 208 476 202 466 186ZM612 189 610 192 605 192 605 181 610 183ZM476 178 481 177 482 187 476 188 475 181ZM598 172 598 178 593 178 591 175 592 170 595 169ZM605 165 603 160 605 158 607 158 608 162ZM539 100 537 103 531 102 530 98 531 90 535 90 538 93ZM883 514 885 513 888 518 901 529 904 530 910 527 911 528 902 532 902 533 905 533 903 534 901 534 897 528 887 520 883 514 883 512ZM897 488 903 484 902 488 906 491 904 492 901 490 898 493 897 491ZM938 476 939 483 936 485 934 475ZM898 455 899 456 903 455 904 462 902 464 897 461ZM884 456 887 450 886 459 892 447 892 438 895 430 899 427 904 429 905 432 902 438 903 445 895 452 893 456 895 470 892 469 885 463ZM908 426 914 430 908 438 905 436 906 431 903 428ZM880 422 880 415 883 407 880 393 882 383 880 377 891 368 897 377 899 389 893 407 892 398 890 401 890 413 888 421 882 428 882 434 884 434 880 440 882 441 880 441 878 427ZM606 305 613 288 615 277 617 276 616 264 620 246 620 203 625 186 624 174 633 174 635 175 640 185 638 192 640 199 653 220 656 228 655 234 657 236 658 256 654 261 653 271 644 283 638 283 615 307 611 309 607 308ZM657 175 663 177 668 185 667 191 664 195 658 193 657 190 654 177ZM735 155 743 138 749 134 754 126 768 146 786 180 788 196 785 208 771 214 759 209 753 202 755 199 751 197 750 193 736 172 734 163ZM648 154 656 152 660 156 662 159 661 167 658 167 648 158ZM675 118 682 128 679 131 675 128ZM618 97 629 92 636 92 651 94 663 105 668 112 670 118 668 127 664 128 665 121 662 117 663 124 661 128 662 130 656 130 658 124 654 131 639 135 636 135 628 124 628 115 625 107 618 100ZM648 85 659 94 667 94 685 100 690 105 693 111 694 122 692 132 687 134 683 124 659 97 648 90 643 91 642 86ZM699 84 712 82 715 85 716 88 712 95 704 100 696 88ZM614 96 622 82 627 79 633 78 638 81 634 90 622 91Z"/><path class="riv" d="M112 119 114 127 127 151 134 185 140 201 141 214 133 245 118 281 109 317M933 190 908 190 894 197 891 203 890 213 882 222 872 228 865 236 866 240 874 243M870 229 873 241"/><path class="km" d="M40 560v10h162v-10"/></svg><span class="sea">Bay of Bengal</span><span class="kml" style="left:21.4%">50 km</span><a class="r " href="#mongla" style="left:13.2%;top:27.9%">Mongla</a><a class="l " href="#chittagong" style="left:86.7%;top:38.6%">Chittagong</a><a class="l o" href="#matarbari" style="left:86.3%;top:66.0%">Kutubdia anchorage</a><a class="l " href="#matarbari" style="left:88.6%;top:76.2%">Matarbari</a></div></div>
+<!-- /wp:html -->
+
+<!-- wp:paragraph {"className":"pvt-note"} -->
+<p class="pvt-note">Simplified map, not for navigation. Coastline from the public GSHHG data set.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"chittagong"} -->
+<h2 id="chittagong">Chittagong</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3} -->
+<h3>Ships that berth at the jetties</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Based on calls at the main jetties, 1 January to 22 December 2026. “Usual” is the middle value.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div class="pvt"><table><thead><tr><th scope="col">Cargo</th><th scope="col">Usual wait for a berth</th><th scope="col">9 in 10 berth within</th><th scope="col">Usual time alongside</th><th scope="col">Usual discharge a day</th></tr></thead><tbody><tr><td data-l="Cargo"><b>Steel scrap</b><small>114 calls</small></td><td data-l="Wait"><span>4 days</span></td><td data-l="9 in 10"><span>10 days</span></td><td data-l="Alongside"><span>7 days</span><small>mostly 5 to 10</small></td><td data-l="Discharge"><span>2,400 t</span></td></tr><tr><td data-l="Cargo"><b>General cargo and steel</b><small>90 calls</small></td><td data-l="Wait"><span>1 day</span></td><td data-l="9 in 10"><span>5 days</span></td><td data-l="Alongside"><span>7 days</span><small>mostly 4 to 13</small></td><td data-l="Discharge"><span>2,200 t</span></td></tr><tr><td data-l="Cargo"><b>Bagged cargo</b><small>29 calls</small></td><td data-l="Wait"><span>2 days</span></td><td data-l="9 in 10"><span>4 days</span></td><td data-l="Alongside"><span>9 days</span><small>mostly 5 to 16</small></td><td data-l="Discharge"><span>1,500 t</span></td></tr><tr><td data-l="Cargo"><b>Containers</b><small>1,095 calls</small></td><td data-l="Wait"><span>1 day</span></td><td data-l="9 in 10"><span>3 days</span></td><td data-l="Alongside"><span>3 days</span><small>mostly 2 to 3</small></td><td data-l="Discharge"><span>Not published</span></td></tr></tbody></table></div>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>Since 2018, the usual wait for scrap ships has ranged from 4 days (2023, 2024 and 2026) to 11 days (2021).</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3>Ships that unload at the anchorage</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>For big ships that unload into lighters and never berth, 1 January to 22 December 2026. Time runs from arrival to the last day listed, so it includes any waiting.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div class="pvt"><table><thead><tr><th scope="col">Cargo</th><th scope="col">Usual time at anchorage</th><th scope="col">8 in 10 ships take</th><th scope="col">Usual cargo on arrival</th></tr></thead><tbody><tr><td data-l="Cargo"><b>Cement clinker</b><small>263 ships</small></td><td data-l="Usual"><span>9 days</span></td><td data-l="8 in 10"><span>6 to 19 days</span></td><td data-l="Cargo in"><span>53,000 t</span></td></tr><tr><td data-l="Cargo"><b>Slag, gypsum and limestone</b><small>208 ships</small></td><td data-l="Usual"><span>10 days</span></td><td data-l="8 in 10"><span>6 to 21 days</span></td><td data-l="Cargo in"><span>56,500 t</span></td></tr><tr><td data-l="Cargo"><b>Wheat and maize</b><small>85 ships</small></td><td data-l="Usual"><span>24 days</span></td><td data-l="8 in 10"><span>11 to 58 days</span></td><td data-l="Cargo in"><span>58,500 t</span></td></tr><tr><td data-l="Cargo"><b>Soya and oilseeds</b><small>65 ships</small></td><td data-l="Usual"><span>17 days</span></td><td data-l="8 in 10"><span>8 to 30 days</span></td><td data-l="Cargo in"><span>52,000 t</span></td></tr><tr><td data-l="Cargo"><b>Fertiliser</b><small>53 ships</small></td><td data-l="Usual"><span>6 days</span></td><td data-l="8 in 10"><span>3 to 23 days</span></td><td data-l="Cargo in"><span>27,500 t</span></td></tr><tr><td data-l="Cargo"><b>Coal</b><small>50 ships</small></td><td data-l="Usual"><span>9 days</span></td><td data-l="8 in 10"><span>5 to 19 days</span></td><td data-l="Cargo in"><span>55,500 t</span></td></tr><tr><td data-l="Cargo"><b>Steel scrap</b><small>34 ships</small></td><td data-l="Usual"><span>11 days</span></td><td data-l="8 in 10"><span>6 to 15 days</span></td><td data-l="Cargo in"><span>19,500 t</span></td></tr><tr><td data-l="Cargo"><b>Sugar</b><small>28 ships</small></td><td data-l="Usual"><span>17 days</span></td><td data-l="8 in 10"><span>9 to 41 days</span></td><td data-l="Cargo in"><span>55,500 t</span></td></tr></tbody></table></div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"level":3} -->
+<h3>Waits for a jetty, by month of arrival</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Share of ships that waited more than 10 days for a jetty, 2018 to 2026. Waits varied a lot from year to year.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div class="pvt"><div class="pick"><label for="pvt-wc" style="margin:0">Cargo</label><select id="pvt-wc"></select></div><div class="bars" id="pvt-wb" role="group" aria-label="Share of ships that waited more than 10 days, by month of arrival"></div><p id="pvt-wn" role="status" class="pvt-note" style="margin-top:14px"></p></div>
+<script>
+(function(){
+var W=[["Steel scrap","",[[15,56],[9,51],[19,78],[19,61],[17,62],[22,72],[28,64],[15,65],[15,85],[24,81],[14,71],[6,75]]],["General cargo and steel","",[[14,95],[13,90],[6,71],[4,86],[17,99],[15,99],[6,85],[6,85],[5,86],[6,106],[6,89],[5,86]]],["Containers","",[[5,894],[5,833],[3,871],[36,838],[8,813],[24,806],[17,814],[11,819],[0,870],[4,867],[3,856],[1,832]]],["Tankers","",[[1,178],[3,215],[15,250],[10,192],[9,205],[5,189],[3,197],[4,222],[7,243],[13,259],[10,194],[3,182]]],["All other cargo","Food grains, sugar, fertiliser, stone, logs, wood pulp and similar, grouped because each has too few ships to show alone. ",[[10,56],[16,66],[10,63],[11,46],[14,38],[14,42],[12,28],[10,37],[4,35],[8,39],[9,44],[2,30]]]],M='Jan Feb Mar Apr May Jun Jul Aug Sept Oct Nov Dec'.split(' '),g=function(i){return document.getElementById('pvt-'+i)},s=g('wc');
+s.innerHTML=W.map(function(w,i){return '<option value="'+i+'">'+w[0]+'</option>'}).join('');
+function draw(){var w=W[s.value],t=0;g('wb').innerHTML=w[2].map(function(a,i){var p=a[0]/a[1]*100;t+=a[1];return '<div class="hb"><span>'+M[i]+'</span><div><i style="width:'+p*2+'%"></i></div><span>'+(p?Math.max(1,Math.round(p)):0)+'%</span></div>'}).join('');g('wn').textContent=w[1]+'Based on '+t.toLocaleString('en-GB')+' ships.'}
+s.addEventListener('change',draw);draw();
+})();
+</script>
+<!-- /wp:html -->
+
+<!-- wp:paragraph {"className":"pvt-note"} -->
+<p class="pvt-note">Car carriers never waited more than 10 days, and project cargo ships rarely did. Cement materials, such as clinker, are left out because most of those ships unload at the anchorage.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"matarbari"} -->
+<h2 id="matarbari">Matarbari</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Bangladesh’s first deep-sea port. In 2026, coal ships waited about 2 days on average for the jetty and usually stayed 3 days alongside. The longest ship to berth was 229 metres.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Ancient Steamship was agent for the first ship ever to berth at Matarbari, MV Venus Triumph, on 29 December 2020.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"mongla"} -->
+<h2 id="mongla">Mongla</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Bangladesh’s second seaport, on a river in the south-west. We serve it from our Khulna office, with the same agency, clearing and transport services as at Chittagong. The port publishes less detail than Chittagong, so please ask us for a berthing outlook.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div class="ascl-cta"><h2>Planning a call?</h2><p style="text-align:center;margin-left:auto;margin-right:auto">For a berthing outlook, a cost estimate or the latest on your ship, ask the people on the ground: info@asclbd.com or +880 2333 317371–4.</p><a class="ascl-btn" href="https://ancientsteamship.com/contact-us/">Contact us</a><a class="ascl-btn ghost" style="padding:11px 24px" href="https://ancientsteamship.com/our-services/">See our services</a></div>
+<!-- /wp:html -->
+
+<!-- wp:heading -->
+<h2>About these figures</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"pvt-note"} -->
+<p class="pvt-note">They come from the daily lists published by the <a href="https://cpa.gov.bd">Chittagong Port Authority</a> and <a href="https://mpa.gov.bd">Mongla Port Authority</a>, read automatically, with some details from our own office. The ports publish on most working days, so there are gaps, and this is not live tracking.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"className":"pvt-note"} -->
+<p class="pvt-note">The lists contain typing errors, and leaving dates are the port’s plan rather than confirmed sailings. Vehicles are sometimes declared in tonnes. We take care over this page but accept no liability for it, so please confirm with our office before relying on any figure. If you would rather your ship was not shown, tell us and we will remove it.</p>
+<!-- /wp:paragraph -->
