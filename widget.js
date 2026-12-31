@@ -29,6 +29,13 @@ const state = s => over(s) ? `Was due to sail ${f(s.leaves)}, awaiting confirmat
 
 let ships = null, listed;
 
+// Old information is hidden, judged by the visitor's own date, so it works even if the figures stop being updated.
+const SHIP_DAYS = 3, LIST_DAYS = 7;
+// A port's current figures: hidden once its latest list is more than 7 days old
+const stale = date => NOW - D(date) > LIST_DAYS * DAY;
+// A ship: no longer shown as in port 3 days after its planned sailing date, unless a newer list still has it
+const lapsed = s => s.status != 'Left' && (stale(listed(s)) || !!s.leaves && NOW - Math.max(D(s.leaves), D(listed(s))) >= SHIP_DAYS * DAY);
+
 function shipCard(s) {
   const a = D(s.arrived), z = s.leaves ? D(s.leaves) : 0;
   const p = z > a && !over(s) ? Math.max(4, Math.min(100, (D(listed(s)) - a) / (z - a) * 100)) : 0;
@@ -38,14 +45,14 @@ function shipCard(s) {
 }
 
 function foundCard(s) {
-  const left = s.status == 'Left', w = s.berthed && s.port == 'Chittagong' ? Math.round((D(s.berthed) - D(s.arrived)) / DAY) : null;
+  const left = s.status == 'Left', gone = lapsed(s), late = over(s) && !gone, w = s.berthed && s.port == 'Chittagong' ? Math.round((D(s.berthed) - D(s.arrived)) / DAY) : null;
   const rows = [['Earlier name', (s.was || []).join(', ')], ['Port', s.port],
     [s.berth == 'Anchorage' ? 'Worked at' : 'Berth', s.berth == 'Not seen' ? 'Not listed' : s.berth],
     ['Cargo', cargo(s)], ['Arrived', f(s.arrived, 1)], ['Berthed', f(s.berthed, 1)],
     ['Wait for berth', w == null ? '' : w == 0 ? 'Same day' : days(w)],
     [left && (s.berth == 'Anchorage' || s.berth == 'Not seen') ? 'Last listed' : 'Planned sailing', f(s.leaves, 1) || (left ? 'Not listed' : 'Not yet set')]].filter(r => r[1]);
-  const st = left ? 'Last call with us: ' + new Date(D(s.arrived)).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : state(s);
-  return `<article><h3>${E(s.name)}</h3><span class="st${over(s) ? ' od' : ''}">${E(st)}</span>${left ? '' : `<p class="small">As of ${E(s.port)}'s list of ${f(listed(s))}</p>`}<dl class="facts">${rows.map(r => `<dt>${r[0]}</dt><dd>${E(r[1])}</dd>`).join('')}</dl></article>`;
+  const st = left ? 'Last call with us: ' + new Date(D(s.arrived)).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : gone ? `Last listed at ${s.port} on ${f(listed(s), 1)}` : state(s);
+  return `<article><h3>${E(s.name)}</h3><span class="st${late ? ' od' : ''}">${E(st)}</span>${left || gone ? '' : `<p class="small">As of ${E(s.port)}'s list of ${f(listed(s))}</p>`}<dl class="facts">${rows.map(r => `<dt>${r[0]}</dt><dd>${E(r[1])}</dd>`).join('')}</dl></article>`;
 }
 
 const norm = s => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -68,7 +75,7 @@ const figs = a => `<dl class="fig">${a.map(x => `<div><dt>${E(x[0])}</dt><dd>${E
 const bars = (rows, max) => rows.map(r => `<div class="hb"><span>${E(r[0])}</span><div><i style="width:${r[1] / max * 100}%"></i></div><span>${E(r[2])}</span></div>`).join('');
 
 // One line for last year (grey) and one for this year, over a January to December axis. pts: [[date, ships], ...]
-function chart(id, pts, year) {
+function chart(id, pts, year, isOld) {
   const el = $(id), at = (s, y) => D(year + s.slice(4)) || D(year + '-02-28');
   const split = y => pts.filter(p => +p[0].slice(0, 4) == y).map(p => [at(p[0]), p[1]]);
   const old = split(year - 1), now = split(year), x0 = Date.UTC(year, 0, 1), x1 = Date.UTC(year, 11, 31);
@@ -84,7 +91,7 @@ function chart(id, pts, year) {
     const path = (p, c, w) => p.length ? `<path d="${p.map((q, i) => (i && q[0] - p[i - 1][0] < 21 * DAY ? 'L' : 'M') + X(q[0]).toFixed(1) + ' ' + Y(q[1]).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>` : '';
     o += path(old, 'var(--last)', 2) + path(now, 'var(--sea)', 2.5);
     const e = now.at(-1);
-    if (e) o += `<circle cx="${X(e[0])}" cy="${Y(e[1])}" r="4" fill="var(--sea)"/><text x="${X(e[0]) + 8}" y="${Y(e[1]) + 5}" style="font-weight:700;fill:var(--ink)">${e[1]}</text>`;
+    if (e && !isOld) o += `<circle cx="${X(e[0])}" cy="${Y(e[1])}" r="4" fill="var(--sea)"/><text x="${X(e[0]) + 8}" y="${Y(e[1]) + 5}" style="font-weight:700;fill:var(--ink)">${e[1]}</text>`;
     el.innerHTML = o;
   };
   new ResizeObserver(paint).observe(el);
@@ -93,9 +100,10 @@ function chart(id, pts, year) {
 // No chart is better than an empty one, if the figures are missing or older than this code
 const hideCharts = () => ['queue', 'matarbari', 'mongla'].forEach(p => document.querySelector(`[data-part=${p}]`).classList.remove('on'));
 
-function drawCharts(s) {
+function drawCharts(s, files) {
   document.querySelectorAll('.lg').forEach(e => e.innerHTML = `<b style="color:var(--sea)">${s.year}</b> against <b style="color:var(--lastt)">${s.year - 1}</b>.`);
-  chart('cq', s.queue, s.year); chart('ck', s.kutubdia, s.year); chart('cm', s.mongla, s.year);
+  const c = stale(files.chittagong), m0 = stale(files.mongla);
+  chart('cq', s.queue, s.year, c); chart('ck', s.kutubdia, s.year, c); chart('cm', s.mongla, s.year, m0);
   const m = s.coal.map(r => [new Date(D(r[0] + '-01')).toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' }) + ` (${r[1]})`, r[1] ? r[2] / r[1] : 0]);
   $('mw').innerHTML = bars(m.map(r => [...r, r[1].toFixed(1)]), Math.max(...m.map(r => r[1])) || 1);
 }
@@ -103,31 +111,36 @@ function drawCharts(s) {
 function draw(d) {
   ships = d.ships; listed = s => d.files[s.port == 'Mongla' ? 'mongla' : 'chittagong'];
   $('as').innerHTML = `Not live. Latest lists: Chittagong ${f(d.files.chittagong, 1)}, Mongla ${f(d.files.mongla, 1)}. For the latest on your ship, email ${MAIL}.`;
-  const live = ships.filter(s => s.status != 'Left');
+  const live = ships.filter(s => s.status != 'Left' && !lapsed(s));
   $('now').innerHTML = live.map(shipCard).join('') || '<p>None of our ships is in port in the latest lists.</p>';
   $('exp').textContent = d.expected.length ? 'Expected next: ' + d.expected.map(e => `${e[0]} (${e[1].toLowerCase()}, ${e[2]})`).join('; ') + '.' : '';
 
   // Lists come out Sunday to Thursday. Warn once two of those days have passed with no list.
   const missed = x => { let n = 0; for (let t = D(x) + DAY; t < NOW; t += DAY) { const w = new Date(t).getUTCDay(); if (w != 5 && w != 6) n++; } return n; };
-  const old = [['Chittagong', d.files.chittagong], ['Mongla', d.files.mongla]].filter(x => missed(x[1]) >= 2);
+  const old = [['Chittagong', d.files.chittagong], ['Mongla', d.files.mongla]].filter(x => missed(x[1]) >= 2 || stale(x[1]));
   if (old.length && show.some(p => p == 'ships' || p == 'ports')) {
     $('old').hidden = false;
-    $('old').textContent = old.map(x => `The latest ${x[0]} list here is from ${f(x[1])}, ${Math.round((NOW - D(x[1])) / DAY)} days ago.`).join(' ') + ' Ships may have moved since. Please check with us before relying on these details.';
+    const gone = old.filter(x => stale(x[1])), late = old.filter(x => !stale(x[1]));
+    $('old').textContent = [...gone.map(x => `We have no recent list from ${x[0]}, so its ships and current figures are not shown. The latest here is from ${f(x[1], 1)}.`),
+      ...late.map(x => `The latest ${x[0]} list here is from ${f(x[1])}, ${Math.round((NOW - D(x[1])) / DAY)} days ago. Ships may have moved since.`),
+      late.length ? 'Please check with us before relying on these details.' : 'Please ask us for the latest.'].join(' ');
   }
 
-  const c = d.chittagong, m = d.mongla, t = d.tides;
-  $('nw').innerHTML = `Chittagong's berth queue is <b>${how(c.queue, c.queue_avg)}</b>: ${c.queue} ships, against an average of ${c.queue_avg} over the past 12 months. The anchorages are <b>${how(c.anchorages, c.anchorages_avg)}</b>: ${c.anchorages} ships, against ${c.anchorages_avg}.`;
+  const c = d.chittagong, m = d.mongla, t = d.tides, cOld = stale(d.files.chittagong), mOld = stale(d.files.mongla);
+  const none = (h, port, date) => `<article><h3>${h}</h3><p class="small">No recent list from ${port}. The latest here is from ${f(date, 1)}, so its current figures are not shown.</p></article>`;
+  $('nw').innerHTML = cOld ? '' : `Chittagong's berth queue is <b>${how(c.queue, c.queue_avg)}</b>: ${c.queue} ships, against an average of ${c.queue_avg} over the past 12 months. The anchorages are <b>${how(c.anchorages, c.anchorages_avg)}</b>: ${c.anchorages} ships, against ${c.anchorages_avg}.`;
   const jetty = d.matarbari.at_jetty.map(x => `${x.name}, ${x.cargo.toLowerCase()}, berthed ${f(x.berthed)}${x.leaves ? ', due out ' + f(x.leaves) : ''}`).join('; ');
   const tile = (h, date, rows, more = '') => `<article><h3>${h}</h3><p class="small">Port list of ${f(date, 1)}</p>${figs(rows)}${more}</article>`;
-  $('pt').innerHTML = tile('Chittagong', c.date, [['Ships in the queue for a berth', c.queue], ['Ships at berth', c.berths], ['Ships at the anchorages', c.anchorages], ['Ships due in the coming weeks', c.due]])
-    + tile('Matarbari', c.date, [['Ships at Kutubdia and Matarbari anchorage', c.kutubdia]], `<p class="small">${jetty ? 'At the jetties: ' + E(jetty) + '.' : 'No ship was at the jetties in the latest list.'}</p>`)
-    + tile('Mongla', m.date, [['Ships inside the port limits', m.port_limit], ['Arrivals this month', m.month]])
-    + `<article><h3>Chittagong tides</h3><p class="small">For ${f(t.date, 1)}, Bangladesh time</p><div class="tide">${bars(t.rows.map(r => [`${r[0]} ${r[1].toLowerCase()}`, r[2], r[2].toFixed(2) + ' m']), Math.max(...t.rows.map(r => r[2])))}</div><p class="small">Ships may enter at up to ${d.draught.inward.toFixed(1)} m draught in fresh water, and leave at up to ${d.draught.outward.toFixed(1)} m.</p></article>`;
+  $('pt').innerHTML = (cOld ? none('Chittagong', 'Chittagong', d.files.chittagong) + none('Matarbari', 'Chittagong, which covers Matarbari', d.files.chittagong)
+    : tile('Chittagong', c.date, [['Ships in the queue for a berth', c.queue], ['Ships at berth', c.berths], ['Ships at the anchorages', c.anchorages], ['Ships due in the coming weeks', c.due]])
+    + tile('Matarbari', c.date, [['Ships at Kutubdia and Matarbari anchorage', c.kutubdia]], `<p class="small">${jetty ? 'At the jetties: ' + E(jetty) + '.' : 'No ship was at the jetties in the latest list.'}</p>`))
+    + (mOld ? none('Mongla', 'Mongla', d.files.mongla) : tile('Mongla', m.date, [['Ships inside the port limits', m.port_limit], ['Arrivals this month', m.month]]))
+    + (cOld ? '' : `<article><h3>Chittagong tides</h3><p class="small">For ${f(t.date, 1)}, Bangladesh time</p><div class="tide">${bars(t.rows.map(r => [`${r[0]} ${r[1].toLowerCase()}`, r[2], r[2].toFixed(2) + ' m']), Math.max(...t.rows.map(r => r[2])))}</div><p class="small">Ships may enter at up to ${d.draught.inward.toFixed(1)} m draught in fresh water, and leave at up to ${d.draught.outward.toFixed(1)} m.</p></article>`);
 
   const next = t.rows.find(r => r[1] == 'High' && Date.parse(`${t.date}T${r[0]}:00+06:00`) > Date.now());
-  $('strip').innerHTML = `<span class="t">Chittagong port</span><span>Ships in the queue for a berth: <b>${c.queue}</b></span><span>Ships at berth: <b>${c.berths}</b></span>${next ? `<span>Next high tide: <b>${next[0]}</b> on ${f(t.date)}, ${next[2].toFixed(2)} m</span>` : ''}<span class="small">Port list of ${f(c.date)}${next ? '. Tide in Bangladesh time' : ''}</span>`;
+  $('strip').innerHTML = `<span class="t">Chittagong port</span>${cOld ? '<span>No recent port list</span>' : `<span>Ships in the queue for a berth: <b>${c.queue}</b></span><span>Ships at berth: <b>${c.berths}</b></span>`}${next ? `<span>Next high tide: <b>${next[0]}</b> on ${f(t.date)}, ${next[2].toFixed(2)} m</span>` : ''}<span class="small">${cOld ? 'Latest port' : 'Port'} list of ${f(c.date)}${next ? '. Tide in Bangladesh time' : ''}</span>`;
   search();
-  if (d.series) drawCharts(d.series); else hideCharts();
+  if (d.series) drawCharts(d.series, d.files); else hideCharts();
 }
 
 // Read the newest figures straight from the repository, as a new site build can take hours. The copy beside this page is the fallback.
