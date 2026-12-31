@@ -94,7 +94,10 @@ function draw(d) {
   search();
 }
 
-fetch('widget.json').then(r => { if (!r.ok) throw r.status; return r.json(); }).then(draw).catch(e => {
+// Read the newest figures straight from the repository, as a new site build can take hours. The copy beside this page is the fallback.
+const LATEST = 'https://raw.githubusercontent.com/ancientsteamship/port-tracker/gh-pages/widget.json';
+const get = (url, ms = 20000) => fetch(url, { signal: AbortSignal.timeout(ms) }).then(r => { if (!r.ok) throw r.status; return r.json(); });
+get(LATEST, 6000).catch(() => get('widget.json')).then(draw).catch(e => {
   $('as').innerHTML = $('tn').innerHTML = $('nw').innerHTML = `The port lists could not be loaded. Please refresh the page, or ask us at ${MAIL}.`;
   document.querySelector('.strip').classList.remove('on');
   console.error(e);
