@@ -2,8 +2,8 @@
 const $ = i => document.getElementById(i), DAY = 864e5;
 const E = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 
-// Which parts to show: ?show=ships,search,ports (the default) or ?show=strip
-const PARTS = ['ships', 'search', 'ports', 'strip'];
+// Which parts to show: ?show=ships,search,ports (the default), ?show=strip, or the charts: queue, matarbari, mongla
+const PARTS = ['ships', 'search', 'ports', 'queue', 'matarbari', 'mongla', 'strip'];
 const asked = (new URLSearchParams(location.search).get('show') || '').split(',').filter(p => PARTS.includes(p));
 const show = asked.length ? asked : ['ships', 'search', 'ports'];
 document.querySelectorAll('[data-part]').forEach(e => e.classList.toggle('on', show.includes(e.dataset.part)));
@@ -65,6 +65,41 @@ $('q').addEventListener('input', search);
 const how = (v, a) => v > a * 1.25 ? 'busier than usual' : v < a * .75 ? 'quieter than usual' : 'about normal';
 const figs = a => `<dl class="fig">${a.map(x => `<div><dt>${E(x[0])}</dt><dd>${E(x[1])}</dd></div>`).join('')}</dl>`;
 
+const bars = (rows, max) => rows.map(r => `<div class="hb"><span>${E(r[0])}</span><div><i style="width:${r[1] / max * 100}%"></i></div><span>${E(r[2])}</span></div>`).join('');
+
+// One line for last year (grey) and one for this year, over a January to December axis. pts: [[date, ships], ...]
+function chart(id, pts, year) {
+  const el = $(id), at = (s, y) => D(year + s.slice(4)) || D(year + '-02-28');
+  const split = y => pts.filter(p => +p[0].slice(0, 4) == y).map(p => [at(p[0]), p[1]]);
+  const old = split(year - 1), now = split(year), x0 = Date.UTC(year, 0, 1), x1 = Date.UTC(year, 11, 31);
+  const paint = () => {
+    const W = el.clientWidth, H = el.clientHeight, L = 30, R = 34, B = 24;
+    if (!W) return;
+    const max = Math.ceil(Math.max(...pts.map(p => p[1])) / 20) * 20 || 20;
+    const X = t => L + (t - x0) / (x1 - x0) * (W - L - R), Y = v => 8 + (1 - v / max) * (H - B - 8);
+    let o = '';
+    for (let k = 0; k <= 4; k++) o += `<path d="M${L} ${Y(max * k / 4)}H${W - R}" stroke="var(--line)"/><text x="${L - 6}" y="${Y(max * k / 4) + 4}" text-anchor="end">${max * k / 4}</text>`;
+    for (let m = 0; m < 12; m += W > 520 ? 1 : 2) o += `<text x="${X(Date.UTC(year, m, 1))}" y="${H - 4}">${new Date(Date.UTC(year, m, 1)).toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' })}</text>`;
+    // Break the line where more than three weeks have no list
+    const path = (p, c, w) => p.length ? `<path d="${p.map((q, i) => (i && q[0] - p[i - 1][0] < 21 * DAY ? 'L' : 'M') + X(q[0]).toFixed(1) + ' ' + Y(q[1]).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>` : '';
+    o += path(old, 'var(--last)', 2) + path(now, 'var(--sea)', 2.5);
+    const e = now.at(-1);
+    if (e) o += `<circle cx="${X(e[0])}" cy="${Y(e[1])}" r="4" fill="var(--sea)"/><text x="${X(e[0]) + 8}" y="${Y(e[1]) + 5}" style="font-weight:700;fill:var(--ink)">${e[1]}</text>`;
+    el.innerHTML = o;
+  };
+  new ResizeObserver(paint).observe(el);
+}
+
+// No chart is better than an empty one, if the figures are missing or older than this code
+const hideCharts = () => ['queue', 'matarbari', 'mongla'].forEach(p => document.querySelector(`[data-part=${p}]`).classList.remove('on'));
+
+function drawCharts(s) {
+  document.querySelectorAll('.lg').forEach(e => e.innerHTML = `<b style="color:var(--sea)">${s.year}</b> against <b style="color:var(--lastt)">${s.year - 1}</b>.`);
+  chart('cq', s.queue, s.year); chart('ck', s.kutubdia, s.year); chart('cm', s.mongla, s.year);
+  const m = s.coal.map(r => [new Date(D(r[0] + '-01')).toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' }) + ` (${r[1]})`, r[1] ? r[2] / r[1] : 0]);
+  $('mw').innerHTML = bars(m.map(r => [...r, r[1].toFixed(1)]), Math.max(...m.map(r => r[1])) || 1);
+}
+
 function draw(d) {
   ships = d.ships; listed = s => d.files[s.port == 'Mongla' ? 'mongla' : 'chittagong'];
   $('as').innerHTML = `Not live. Latest lists: Chittagong ${f(d.files.chittagong, 1)}, Mongla ${f(d.files.mongla, 1)}. For the latest on your ship, email ${MAIL}.`;
@@ -75,7 +110,7 @@ function draw(d) {
   // Lists come out Sunday to Thursday. Warn once two of those days have passed with no list.
   const missed = x => { let n = 0; for (let t = D(x) + DAY; t < NOW; t += DAY) { const w = new Date(t).getUTCDay(); if (w != 5 && w != 6) n++; } return n; };
   const old = [['Chittagong', d.files.chittagong], ['Mongla', d.files.mongla]].filter(x => missed(x[1]) >= 2);
-  if (old.length && !show.includes('strip')) {
+  if (old.length && show.some(p => p == 'ships' || p == 'ports')) {
     $('old').hidden = false;
     $('old').textContent = old.map(x => `The latest ${x[0]} list here is from ${f(x[1])}, ${Math.round((NOW - D(x[1])) / DAY)} days ago.`).join(' ') + ' Ships may have moved since. Please check with us before relying on these details.';
   }
@@ -87,11 +122,12 @@ function draw(d) {
   $('pt').innerHTML = tile('Chittagong', c.date, [['Ships in the queue for a berth', c.queue], ['Ships at berth', c.berths], ['Ships at the anchorages', c.anchorages], ['Ships due in the coming weeks', c.due]])
     + tile('Matarbari', c.date, [['Ships at Kutubdia and Matarbari anchorage', c.kutubdia]], `<p class="small">${jetty ? 'At the jetties: ' + E(jetty) + '.' : 'No ship was at the jetties in the latest list.'}</p>`)
     + tile('Mongla', m.date, [['Ships inside the port limits', m.port_limit], ['Arrivals this month', m.month]])
-    + `<article><h3>Chittagong tides</h3><p class="small">For ${f(t.date, 1)}, Bangladesh time</p>${figs(t.rows.map(r => [`${r[0]} ${r[1].toLowerCase()}`, r[2].toFixed(2) + ' m']))}<p class="small">Ships may enter at up to ${d.draught.inward.toFixed(1)} m draught in fresh water, and leave at up to ${d.draught.outward.toFixed(1)} m.</p></article>`;
+    + `<article><h3>Chittagong tides</h3><p class="small">For ${f(t.date, 1)}, Bangladesh time</p><div class="tide">${bars(t.rows.map(r => [`${r[0]} ${r[1].toLowerCase()}`, r[2], r[2].toFixed(2) + ' m']), Math.max(...t.rows.map(r => r[2])))}</div><p class="small">Ships may enter at up to ${d.draught.inward.toFixed(1)} m draught in fresh water, and leave at up to ${d.draught.outward.toFixed(1)} m.</p></article>`;
 
   const next = t.rows.find(r => r[1] == 'High' && Date.parse(`${t.date}T${r[0]}:00+06:00`) > Date.now());
   $('strip').innerHTML = `<span class="t">Chittagong port</span><span>Ships in the queue for a berth: <b>${c.queue}</b></span><span>Ships at berth: <b>${c.berths}</b></span>${next ? `<span>Next high tide: <b>${next[0]}</b> on ${f(t.date)}, ${next[2].toFixed(2)} m</span>` : ''}<span class="small">Port list of ${f(c.date)}${next ? '. Tide in Bangladesh time' : ''}</span>`;
   search();
+  if (d.series) drawCharts(d.series); else hideCharts();
 }
 
 // Read the newest figures straight from the repository, as a new site build can take hours. The copy beside this page is the fallback.
@@ -100,6 +136,7 @@ const get = (url, ms = 20000) => fetch(url, { signal: AbortSignal.timeout(ms) })
 get(LATEST, 6000).catch(() => get('widget.json')).then(draw).catch(e => {
   $('as').innerHTML = $('tn').innerHTML = $('nw').innerHTML = `The port lists could not be loaded. Please refresh the page, or ask us at ${MAIL}.`;
   document.querySelector('.strip').classList.remove('on');
+  hideCharts();
   console.error(e);
 });
 })();
