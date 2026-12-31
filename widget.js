@@ -44,6 +44,11 @@ function shipCard(s) {
 <p>Arrived ${f(s.arrived)}${over(s) ? '' : s.leaves ? ', due out ' + f(s.leaves) : s.berthed ? ', no sailing date yet' : ', no berth date yet'}</p>${s.note && !over(s) ? `<p class="small">${E(s.note)}</p>` : ''}</article>`;
 }
 
+// Ships that have left or are expected: no dates for the ones that left, as the exact day is not always known
+const sailedCard = s => `<article class="gone"><h3>${E(s.name)}</h3><span class="st">Sailed</span><p>${E(s.port)}</p><p>${E(cargo(s))}</p></article>`;
+const expectedCard = e => `<article><h3>${E(e[0])}</h3><span class="st">Expected</span><p>${E(e[3])}</p><p>${E(e[1])}</p><p>${E(e[2])}</p></article>`;
+const CARDS = 4;
+
 function foundCard(s) {
   const left = s.status == 'Left', gone = lapsed(s), late = over(s) && !gone, w = s.berthed && s.port == 'Chittagong' ? Math.round((D(s.berthed) - D(s.arrived)) / DAY) : null;
   const rows = [['Earlier name', (s.was || []).join(', ')], ['Port', s.port],
@@ -111,9 +116,13 @@ function drawCharts(s, files) {
 function draw(d) {
   ships = d.ships; listed = s => d.files[s.port == 'Mongla' ? 'mongla' : 'chittagong'];
   $('as').innerHTML = `Not live. Latest lists: Chittagong ${f(d.files.chittagong, 1)}, Mongla ${f(d.files.mongla, 1)}. For the latest on your ship, email ${MAIL}.`;
-  const live = ships.filter(s => s.status != 'Left' && !lapsed(s));
-  $('now').innerHTML = live.map(shipCard).join('') || '<p>None of our ships is in port in the latest lists.</p>';
-  $('exp').textContent = d.expected.length ? 'Expected next: ' + d.expected.map(e => `${e[0]} (${e[1].toLowerCase()}, ${e[2]})`).join('; ') + '.' : '';
+  // In port first, then expected on a port's list (until a week after the date), then the latest to sail, up to four cards. All ships in port are shown.
+  const picked = (d.cards || []).map(i => ships.find(s => s.imo == i)).filter(Boolean);
+  const live = picked.filter(s => s.status != 'Left' && !lapsed(s));
+  const due = d.expected.filter(e => e[4] && NOW - D(e[4]) <= 7 * DAY && !stale(listed({ port: e[3] })));
+  const cards = [...live.map(shipCard), ...due.map(expectedCard)];
+  const sailed = picked.filter(s => s.status == 'Left').slice(0, Math.max(0, CARDS - cards.length));
+  $('now').innerHTML = [...cards, ...sailed.map(sailedCard)].join('') || '<p>None of our ships is in the latest lists.</p>';
 
   // Lists come out Sunday to Thursday. Warn once two of those days have passed with no list.
   const missed = x => { let n = 0; for (let t = D(x) + DAY; t < NOW; t += DAY) { const w = new Date(t).getUTCDay(); if (w != 5 && w != 6) n++; } return n; };
@@ -121,7 +130,7 @@ function draw(d) {
   if (old.length && show.some(p => p == 'ships' || p == 'ports')) {
     $('old').hidden = false;
     const gone = old.filter(x => stale(x[1])), late = old.filter(x => !stale(x[1]));
-    $('old').textContent = [...gone.map(x => `We have no recent list from ${x[0]}, so its ships and current figures are not shown. The latest here is from ${f(x[1], 1)}.`),
+    $('old').textContent = [...gone.map(x => `We have no recent list from ${x[0]}, so its current figures are not shown. The latest here is from ${f(x[1], 1)}.`),
       ...late.map(x => `The latest ${x[0]} list here is from ${f(x[1])}, ${Math.round((NOW - D(x[1])) / DAY)} days ago. Ships may have moved since.`),
       late.length ? 'Please check with us before relying on these details.' : 'Please ask us for the latest.'].join(' ');
   }
