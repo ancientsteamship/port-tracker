@@ -35,6 +35,8 @@ CSS = '''<style>
 
 EMBED = pathlib.Path(__file__).parent.parent.joinpath('embed-example.html').read_text().split('-->\n', 1)[1].strip()
 
+chart = lambda part, title, h: R(f'<iframe class="ascl-widget" src="https://ancientsteamship.github.io/port-tracker/?show={part}" title="{title}" loading="lazy" style="display:block;width:100%;height:{h}px;border:0;margin:40px 0 28px"></iframe>')
+
 WAITS = f'''<div class="pvt"><div class="pick"><label for="pvt-wc" style="margin:0">Cargo</label><select id="pvt-wc"></select></div><div class="bars" id="pvt-wb" role="group" aria-label="Share of ships that waited more than 10 days, by month of arrival"></div><p id="pvt-wn" role="status" class="pvt-note" style="margin-top:14px"></p></div>
 <script>
 (function(){{
@@ -70,11 +72,14 @@ out = [
  P('Share of ships that waited more than 10 days for a jetty, 2018 to 2026. Waits varied a lot from year to year.'),
  R(WAITS),
  P('Car carriers never waited more than 10 days, and project cargo ships rarely did. Cement materials, such as clinker, are left out because most of those ships unload at the anchorage.', 'pvt-note'),
+ chart('queue', 'Chart of the Chittagong berth queue', 380),
  H('Matarbari', 2, 'matarbari'),
  P(f'Bangladesh’s first deep-sea port. In 2026, coal ships waited about {wait:.0f} days on average for the jetty and usually stayed {m["stay"]} days alongside. The longest ship to berth was {m["longest"]} metres.'),
  P('Ancient Steamship was agent for the first ship ever to berth at Matarbari, MV Venus Triumph, on 29 December 2020.'),
+ chart('matarbari', 'Charts of Kutubdia and Matarbari anchorage, and coal jetty waits', 460),
  H('Mongla', 2, 'mongla'),
  P('Bangladesh’s second seaport, on a river in the south-west. We serve it from our Khulna office, with the same agency, clearing and transport services as at Chittagong. The port publishes less detail than Chittagong, so please ask us for a berthing outlook.'),
+ chart('mongla', 'Chart of ships at Mongla', 380),
  R('<div class="ascl-cta"><h2>Planning a call?</h2><p style="text-align:center;margin-left:auto;margin-right:auto">For a berthing outlook, a cost estimate or the latest on your ship, ask the people on the ground: info@asclbd.com or +880 2333 317371–4.</p><a class="ascl-btn" href="https://ancientsteamship.com/contact-us/">Contact us</a><a class="ascl-btn ghost" style="padding:11px 24px" href="https://ancientsteamship.com/our-services/">See our services</a></div>'),
  H('About these figures'),
  P('They come from the daily lists published by the <a href="https://cpa.gov.bd">Chittagong Port Authority</a> and <a href="https://mpa.gov.bd">Mongla Port Authority</a>, read automatically, with some details from our own office. The ports publish on most working days, so there are gaps, and this is not live tracking.', 'pvt-note'),
