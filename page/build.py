@@ -47,6 +47,46 @@ s.addEventListener('change',draw);draw();
 }})();
 </script>'''
 
+# "Will your ship fit?": limits from the port authority's Berthing and Operational Information (Port Book 2025)
+def limits(rows):
+    return table([('Berth', 'Berth'), ('Maximum length', 'Length'), ('Maximum draught', 'Draught')],
+        [(f'<b>{a}</b>' + (f'<small>{n}</small>' if n else ''), f'<span>{l}</span>' + (f'<small>{ln}</small>' if ln else ''), f'<span>{t}</span>' + (f'<small>{tn}</small>' if tn else '')) for a, n, l, ln, t, tn in rows])
+FIT_CTG = limits([
+ ('Jetties 2 to 8', 'Steel scrap, steel and general cargo', '190 m', 'over 170 m, the ship must make 12 knots', '8.55 m', ''),
+ ('Jetties 9 to 13', 'Mainly containers, some steel and general cargo', '190 m', '', '9.5 m', ''),
+ ('Container terminals', 'CCT, and NCT berths 2 to 4', '190 m', '', '10 m', '9.5 m if longer than 186 m'),
+ ('NCT berth 5', 'Containers', '177 m', '', '10 m', ''),
+ ('Patenga Container Terminal', 'PCT', '200 m', '', '10 m', ''),
+ ('Karnaphuli Dry Dock, jetty 2', 'Steel scrap', '190 m', '', '9.5 m', '9 m if longer than 186 m'),
+ ('Oil jetties', 'Dolphin jetties 3 to 8', '160 to 190 m', 'depends on the jetty', '9 to 10 m', 'depends on the jetty and length'),
+ ('Grain silo and KAFCO jetties', 'Grain and fertiliser', '190 m', '', '9.5 m', '9 m if longer than 186 m'),
+ ('Cement clinker jetty', '', '170 m', '', '9.14 m', '8.6 m if longer than 161 m'),
+ ('TSP jetty', 'Fertiliser', '175.25 m', '', '8.25 m', '7.9 m if longer than 143.4 m'),
+])
+FIT_MTB = limits([
+ ('Coal jetty', '', '230 m', '', '12.5 m', ''),
+ ('Oil jetty', '', '150 m', '', '10 m', ''),
+ ('Temporary jetty', '', '150 m', '', '6 m', ''),
+])
+UL = lambda items: '<!-- wp:list -->\n<ul class="wp-block-list">' + ''.join(f'<!-- wp:list-item -->\n<li>{i}</li>\n<!-- /wp:list-item -->' for i in items) + '</ul>\n<!-- /wp:list -->'
+FIT = [
+ H('Will your ship fit?', 2, 'fit'),
+ P('The port authority’s limits for the main berths. The draught allowed on the day can be lower, because it depends on the tide and the depth of the river. Ask us to confirm before you fix a ship.'),
+ H('Chittagong berths', 3), R(FIT_CTG),
+ H('Matarbari berths', 3), R(FIT_MTB),
+ H('Before you call at Chittagong', 3),
+ UL(['<strong>Notice:</strong> the port needs the ship’s expected arrival at least 5 days ahead. We send it for you.',
+  '<strong>Pilots:</strong> a pilot is compulsory inside the port limits.',
+  '<strong>At night:</strong> ships up to 175 m long and 9 m draught can berth and sail at most jetties. Tankers, ships with the bridge at the bow, and ships whose deck containers block the view ahead move in daylight only.',
+  '<strong>Mast height:</strong> up to 61 m above the water, because of a power cable over the river.',
+  '<strong>Car carriers and ro-ro:</strong> up to 15 m from the waterline to the top cargo deck. Ships over 165 m and up to 170 m need fair weather and special arrangements, such as extra tugs.']),
+ H('Chittagong’s three outer anchorages', 3),
+ UL(['<strong>A (Alpha):</strong> ships of more than 10 m draught.',
+  '<strong>B (Bravo):</strong> ships of less than 10 m draught due to enter the harbour within 24 hours.',
+  '<strong>C (Charlie):</strong> ships unloading into lighters, and other ships.']),
+ P('Source: Chittagong Port Authority, <a href="https://cpa.gov.bd/pages/static-pages/6922db68933eb65569e09fa2">Berthing and Operational Information</a>, 2025, checked on 2 January 2027. Cargo types are from the port’s berthing lists for 2026.', 'pvt-note'),
+]
+
 ships = sum(a[1] for a in m['months']); wait = sum(a[2] for a in m['months']) / ships
 jetty = table([('Cargo', 'Cargo'), ('Usual wait for a berth', 'Wait'), ('9 in 10 berth within', '9 in 10'), ('Usual time alongside', 'Alongside'), ('Usual discharge a day', 'Discharge')],
     [(f'<b>{E(r[0])}</b><small>{num(r[1])} calls</small>', f'<span>{days(r[2])}</span>', f'<span>{days(r[3])}</span>', f'<span>{days(r[4])}</span><small>mostly {r[5]}</small>', f'<span>{num(r[6])} t</span>' if r[6] else '<span>Not published</span>') for r in x['rows']])
@@ -60,6 +100,7 @@ out = [
  P('A guide for planning a call. These figures cover every ship at each port, whoever the agent is. Choose a name on the map to go to its section.'),
  R(CSS + '\n<div class="pvt">' + mp + '</div>'),
  P('Simplified map, not for navigation. Coastline from the public GSHHG data set.', 'pvt-note'),
+ *FIT,
  H('Chittagong', 2, 'chittagong'),
  H('Ships that berth at the jetties', 3),
  P(f'Based on calls at the main jetties, {x["period"]}. “Usual” is the middle value.'),
@@ -87,3 +128,4 @@ out = [
 ]
 pathlib.Path(__file__).with_name('tracker-page.html').write_text('\n\n'.join(out) + '\n', encoding='utf-8')
 print(ships, wait)
+pathlib.Path(__file__).with_name('fit-section.html').write_text('\n\n'.join(FIT) + '\n', encoding='utf-8')
