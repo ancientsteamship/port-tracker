@@ -116,12 +116,13 @@ function drawCharts(s, files) {
 function draw(d) {
   ships = d.ships; listed = s => d.files[s.port == 'Mongla' ? 'mongla' : 'chittagong'];
   $('as').innerHTML = `Not live. Latest lists: Chittagong ${f(d.files.chittagong, 1)}, Mongla ${f(d.files.mongla, 1)}. For the latest on your ship, email ${MAIL}.`;
-  // In port first, then expected on a port's list (until a week after the date), then the latest to sail, up to four cards. All ships in port are shown.
+  // In port first, then expected (until a week after the date), then the latest to sail, up to four cards. All ships in port are shown.
   const picked = (d.cards || []).map(i => ships.find(s => s.imo == i)).filter(Boolean);
   const live = picked.filter(s => s.status != 'Left' && !lapsed(s));
   const due = d.expected.filter(e => e[4] && NOW - D(e[4]) <= 7 * DAY && !stale(listed({ port: e[3] })));
   const cards = [...live.map(shipCard), ...due.map(expectedCard)];
   const sailed = picked.filter(s => s.status == 'Left').slice(0, Math.max(0, CARDS - cards.length));
+  if (due.length) $('as').innerHTML += ' Expected ships come from the port lists or our own office, and their dates can change.';
   $('now').innerHTML = [...cards, ...sailed.map(sailedCard)].join('') || '<p>None of our ships is in the latest lists.</p>';
 
   // Lists come out Sunday to Thursday. Warn once two of those days have passed with no list.
