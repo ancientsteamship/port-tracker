@@ -68,7 +68,7 @@ FIT_MTB = limits([
  ('Oil jetty', '', '150 m', '', '10 m', ''),
  ('Temporary jetty', '', '150 m', '', '6 m', ''),
 ])
-UL = lambda items: '<!-- wp:list -->\n<ul class="wp-block-list">' + ''.join(f'<!-- wp:list-item -->\n<li>{i}</li>\n<!-- /wp:list-item -->' for i in items) + '</ul>\n<!-- /wp:list -->'
+UL = lambda items: '\n\n'.join(map(P, items))
 FIT = [
  H('Will your ship fit?', 2, 'fit'),
  P('The port authority’s limits for the main berths. The draught allowed on the day can be lower, because it depends on the tide and the depth of the river. Ask us to confirm before you fix a ship.'),
