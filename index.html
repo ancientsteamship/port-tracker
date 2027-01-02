@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ancient Steamship port and vessel widget</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="widget.css"></head>
+<body><main id="root">
+<p id="old" class="warn" hidden></p>
+<section data-part="ships"><h2>Our latest ships</h2><p class="soft asof" id="as">Loading the latest port lists…</p><div class="cards" id="now"></div></section>
+<section data-part="search"><h2>Find your ship</h2><p class="soft">Search the ships we have handled at Chittagong, Matarbari and Mongla since 2020. You will see the ship's latest call with us.</p>
+<input id="q" type="search" placeholder="Ship name or IMO number" aria-label="Ship name or IMO number" aria-describedby="tn" autocomplete="off" spellcheck="false" maxlength="40">
+<p class="soft" id="tn" role="status">Type at least three letters of the ship's name, or its full IMO number.</p><div class="cards" id="rs"></div></section>
+<section data-part="ports"><h2>The ports at last report</h2><p class="soft">Every ship at each port, whoever the agent is. These are not Ancient Steamship's own numbers.</p><p id="nw"></p>
+<div class="ports" id="pt"></div></section>
+<section data-part="queue"><h3>Ships in the queue for a berth</h3><p class="soft">Ready or getting ready to come in. <span class="lg"></span></p><svg id="cq" role="img" aria-label="Line chart of the Chittagong berth queue, this year against last year"></svg></section>
+<section data-part="matarbari"><div class="two"><div><h3>Ships at Kutubdia and Matarbari anchorage</h3><p class="soft">The port counts these two together, and many ships here are bound for Chittagong. <span class="lg"></span></p><svg id="ck" role="img" aria-label="Line chart of ships at Kutubdia and Matarbari anchorage, this year against last year"></svg></div>
+<div><h3>Average days from arrival to the coal jetty</h3><p class="soft">By month of berthing, with the number of ships in brackets.</p><div id="mw"></div></div></div></section>
+<section data-part="mongla"><h3>All ships inside the port limits</h3><p class="soft"><span class="lg"></span> Gaps are weeks when Mongla published no lists.</p><svg id="cm" role="img" aria-label="Line chart of all ships at Mongla, this year against last year"></svg></section>
+<section data-part="strip" class="strip" id="strip" aria-label="Chittagong port at last report"></section>
+</main><script src="widget.js"></script></body></html>
