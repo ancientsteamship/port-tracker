@@ -47,7 +47,7 @@ s.addEventListener('change',draw);draw();
 }})();
 </script>'''
 
-# "Will your ship fit?": limits from the port authority's Berthing and Operational Information (Port Book 2025)
+# Berth limits, from the port authority's Berthing and Operational Information (Port Book 2025)
 def limits(rows):
     return table([('Berth', 'Berth'), ('Maximum length', 'Length'), ('Maximum draught', 'Draught')],
         [(f'<b>{a}</b>' + (f'<small>{n}</small>' if n else ''), f'<span>{l}</span>' + (f'<small>{ln}</small>' if ln else ''), f'<span>{t}</span>' + (f'<small>{tn}</small>' if tn else '')) for a, n, l, ln, t, tn in rows])
@@ -70,21 +70,27 @@ FIT_MTB = limits([
 ])
 UL = lambda items: '\n\n'.join(map(P, items))
 FOLD = lambda title, body, open_=False: (f'<!-- wp:details {{"showContent":true,"className":"pvt-fold"}} -->\n<details class="wp-block-details pvt-fold" open>' if open_ else '<!-- wp:details {"className":"pvt-fold"} -->\n<details class="wp-block-details pvt-fold">') + f'<summary>{title}</summary>' + body + '</details>\n<!-- /wp:details -->'
-FIT = [
- H('Berth limits: length and draught', 2, 'limits'),
- P('Maximum ship sizes for the main berths, as published by the Chittagong Port Authority. Choose a heading to open it.'),
+SRC = '<a href="https://cpa.gov.bd/pages/static-pages/6922db68933eb65569e09fa2">Berthing and Operational Information</a>, 2025, on the port authority’s website.'
+CONFIRM = 'Owners and masters should confirm with the port authority or with our office before committing a ship.'
+FIT_C = [
+ H('Berth limits: length and draught', 3, 'limits'),
+ P('Most main berths take ships up to 190 m long. The most any of them takes is 200 m in length and 10 m in draught. Choose a heading for the details.'),
  R('<style>.pvt-fold{border-top:1px solid #dcdfe6;margin:0}.pvt-fold+:not(.pvt-fold){border-top:1px solid #dcdfe6;padding-top:16px}.pvt-fold summary{display:list-item;cursor:pointer;padding:14px 0;font:400 20px/1.35 Georgia,serif;color:#1f2a44}.pvt-fold summary:focus-visible{outline:3px solid #b58e43;outline-offset:2px}.pvt-fold>:last-child{margin-bottom:22px}</style>'),
- FOLD('Chittagong berths', R(FIT_CTG)),
- FOLD('Matarbari berths', R(FIT_MTB)),
- FOLD('Chittagong port rules', UL(['<strong>Notice:</strong> the port needs the ship’s expected arrival at least 5 days ahead, sent by the local agent.',
+ FOLD('Limits at each berth', R(FIT_CTG)),
+ FOLD('Port rules', UL(['<strong>Notice:</strong> the port needs the ship’s expected arrival at least 5 days ahead, sent by the local agent.',
   '<strong>Pilots:</strong> a pilot is compulsory inside the port limits.',
   '<strong>At night:</strong> ships up to 175 m long and 9 m draught can berth and sail at most jetties. Tankers, ships with the bridge at the bow, and ships whose deck containers block the view ahead are not handled at night.',
   '<strong>Mast height:</strong> up to 61 m above the water, because of an overhead cable.',
   '<strong>Car carriers and ro-ro:</strong> up to 15 m from the waterline to the top cargo deck. Ships over 165 m and up to 170 m need fair weather and special arrangements, such as extra tugs.'])),
- FOLD('Chittagong anchorages', UL(['<strong>A (Alpha):</strong> ships of more than 10 m draught.',
+ FOLD('Anchorages', UL(['<strong>A (Alpha):</strong> ships of more than 10 m draught.',
   '<strong>B (Bravo):</strong> ships of less than 10 m draught due to enter the harbour within 24 hours.',
   '<strong>C (Charlie):</strong> ships unloading into lighters, and other ships.'])),
- P('Source: Chittagong Port Authority, <a href="https://cpa.gov.bd/pages/static-pages/6922db68933eb65569e09fa2">Berthing and Operational Information</a>, 2025, on the port authority’s website. Cargo types are from the port’s berthing lists for 2026. Limits change, and the draught allowed on the day can be lower. Owners and masters should confirm with the port authority or with our office before committing a ship.', 'pvt-note'),
+ P(f'Source: Chittagong Port Authority, {SRC} Cargo types are from the port’s berthing lists for 2026. Limits change, and the draught allowed on the day can be lower. {CONFIRM}', 'pvt-note'),
+]
+FIT_M = [
+ H('Berth limits: length and draught', 3, 'matarbari-limits'),
+ R(FIT_MTB),
+ P(f'Source: Chittagong Port Authority, {SRC} Limits change. {CONFIRM}', 'pvt-note'),
 ]
 
 ships = sum(a[1] for a in m['months']); wait = sum(a[2] for a in m['months']) / ships
@@ -113,14 +119,15 @@ out = [
  R(WAITS),
  P('Car carriers never waited more than 10 days, and project cargo ships rarely did. Cement materials, such as clinker, are left out because most of those ships unload at the anchorage.', 'pvt-note'),
  chart('queue', 'Chart of the Chittagong berth queue', 380),
+ *FIT_C,
  H('Matarbari', 2, 'matarbari'),
  P(f'Bangladesh’s first deep-sea port. In 2026, coal ships waited about {wait:.0f} days on average for the jetty and usually stayed {m["stay"]} days alongside. The longest ship to berth was {m["longest"]} metres.'),
  P('Ancient Steamship was agent for the first ship ever to berth at Matarbari, MV Venus Triumph, on 29 December 2020.'),
  chart('matarbari', 'Charts of Kutubdia and Matarbari anchorage, and coal jetty waits', 460),
+ *FIT_M,
  H('Mongla', 2, 'mongla'),
  P('Bangladesh’s second seaport, on a river in the south-west. We serve it from our Khulna office, with the same agency, clearing and transport services as at Chittagong. The port publishes less detail than Chittagong, so please ask us for a berthing outlook.'),
  chart('mongla', 'Chart of ships at Mongla', 380),
- *FIT,
  R('<div class="ascl-cta"><h2>Planning a call?</h2><p style="text-align:center;margin-left:auto;margin-right:auto">For a berthing outlook, a cost estimate or the latest on your ship, ask the people on the ground: info@asclbd.com or +880 2333 317371–4.</p><a class="ascl-btn" href="https://ancientsteamship.com/contact-us/">Contact us</a><a class="ascl-btn ghost" style="padding:11px 24px" href="https://ancientsteamship.com/our-services/">See our services</a></div>'),
  H('About these figures'),
  P('They come from the daily lists published by the <a href="https://cpa.gov.bd">Chittagong Port Authority</a> and <a href="https://mpa.gov.bd">Mongla Port Authority</a>, read automatically, with some details from our own office. The ports publish on most working days, so there are gaps, and this is not live tracking.', 'pvt-note'),
@@ -128,4 +135,5 @@ out = [
 ]
 pathlib.Path(__file__).with_name('tracker-page.html').write_text('\n\n'.join(out) + '\n', encoding='utf-8')
 print(ships, wait)
-pathlib.Path(__file__).with_name('fit-section.html').write_text('\n\n'.join(FIT) + '\n', encoding='utf-8')
+for n, part in (('fit-section', FIT_C), ('fit-matarbari', FIT_M)):
+    pathlib.Path(__file__).with_name(f'{n}.html').write_text('\n\n'.join(part) + '\n', encoding='utf-8')
